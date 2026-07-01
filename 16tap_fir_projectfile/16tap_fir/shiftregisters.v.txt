@@ -1,0 +1,39 @@
+module shift_register
+#(
+    parameter DATA_WIDTH = 16,
+    parameter TAPS = 16
+)
+(
+    input clk,
+    input rst,
+    input signed [DATA_WIDTH-1:0] x_in,
+
+    output reg signed [DATA_WIDTH-1:0] shift_reg [0:TAPS-1]
+);
+
+integer i;
+
+always @(posedge clk)
+begin
+
+    if(rst)
+    begin
+
+        for(i = 0; i < TAPS; i = i + 1)
+            shift_reg[i] <= 0;
+
+    end
+
+    else
+    begin
+
+        for(i = TAPS-1; i > 0; i = i - 1)
+            shift_reg[i] <= shift_reg[i-1];
+
+        shift_reg[0] <= x_in;
+
+    end
+
+end
+
+endmodule

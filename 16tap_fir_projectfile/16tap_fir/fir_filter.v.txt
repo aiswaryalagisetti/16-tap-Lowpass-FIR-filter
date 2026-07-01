@@ -1,0 +1,79 @@
+`timescale 1ns/1ps
+
+module fir_filter #(
+    parameter DATA_WIDTH  = 16,
+    parameter COEFF_WIDTH = 16,
+    parameter TAPS        = 16
+)(
+    input clk,
+    input rst,
+
+    input  signed [DATA_WIDTH-1:0] x_in,
+
+    output signed [35:0] y_out
+);
+
+    //----------------------------------------------------------
+    // Internal Connections
+    //----------------------------------------------------------
+
+    // Delay line outputs
+    wire signed [DATA_WIDTH-1:0] delay [0:TAPS-1];
+
+    // Multiplier outputs
+    wire signed [DATA_WIDTH+COEFF_WIDTH-1:0] mult [0:TAPS-1];
+
+    //----------------------------------------------------------
+    // Delay Line
+    //----------------------------------------------------------
+
+    shift_register #(
+        .DATA_WIDTH(DATA_WIDTH),
+        .TAPS(TAPS)
+    ) u_delay_line (
+
+        .clk(clk),
+        .rst(rst),
+
+        .x_in(x_in),
+
+        .shift_reg(delay)
+    );
+
+    //----------------------------------------------------------
+    // Multiplier Array
+    //----------------------------------------------------------
+
+    multiplier_array #(
+
+        .DATA_WIDTH(DATA_WIDTH),
+
+        .COEFF_WIDTH(COEFF_WIDTH),
+
+        .TAPS(TAPS)
+
+    ) u_multiplier_array (
+
+        .delay(delay),
+
+        .mult(mult)
+
+    );
+
+    //----------------------------------------------------------
+    // Pipelined Adder Tree
+    //----------------------------------------------------------
+
+    adder_tree u_adder_tree (
+
+        .clk(clk),
+
+        .rst(rst),
+
+        .mult(mult),
+
+        .y(y_out)
+
+    );
+
+endmodule

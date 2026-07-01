@@ -1,0 +1,30 @@
+`timescale 1ns / 1ps
+
+module multiplier_array #(
+    parameter DATA_WIDTH  = 16,
+    parameter COEFF_WIDTH = 16,
+    parameter TAPS        = 16
+)(
+    input  signed [DATA_WIDTH-1:0] delay [0:TAPS-1],
+
+    output signed [DATA_WIDTH+COEFF_WIDTH-1:0] mult [0:TAPS-1]
+);
+
+    reg signed [COEFF_WIDTH-1:0] coeff [0:TAPS-1];
+
+    initial begin
+        $readmemh("coeff.mem.txt", coeff);
+    end
+
+    genvar i;
+
+    generate
+        for(i = 0; i < TAPS; i = i + 1)
+        begin : MULT_STAGE
+
+            assign mult[i] = delay[i] * coeff[i];
+
+        end
+    endgenerate
+
+endmodule

@@ -1,0 +1,96 @@
+`timescale 1ns / 1ps
+
+module adder_tree(
+    input clk,
+    input rst,
+
+    input signed [31:0] mult [0:15],
+
+    output reg signed [35:0] y
+);
+
+    //==========================================================
+    // Stage 1 Registers (16 -> 8)
+    //==========================================================
+
+    reg signed [32:0] s1 [0:7];
+
+    integer i;
+
+    always @(posedge clk or posedge rst)
+    begin
+        if(rst)
+        begin
+            for(i=0;i<8;i=i+1)
+                s1[i] <= 0;
+        end
+        else
+        begin
+            s1[0] <= mult[0]  + mult[1];
+            s1[1] <= mult[2]  + mult[3];
+            s1[2] <= mult[4]  + mult[5];
+            s1[3] <= mult[6]  + mult[7];
+            s1[4] <= mult[8]  + mult[9];
+            s1[5] <= mult[10] + mult[11];
+            s1[6] <= mult[12] + mult[13];
+            s1[7] <= mult[14] + mult[15];
+        end
+    end
+
+    //==========================================================
+    // Stage 2 Registers (8 -> 4)
+    //==========================================================
+
+    reg signed [33:0] s2 [0:3];
+
+    always @(posedge clk or posedge rst)
+    begin
+        if(rst)
+        begin
+            s2[0] <= 0;
+            s2[1] <= 0;
+            s2[2] <= 0;
+            s2[3] <= 0;
+        end
+        else
+        begin
+            s2[0] <= s1[0] + s1[1];
+            s2[1] <= s1[2] + s1[3];
+            s2[2] <= s1[4] + s1[5];
+            s2[3] <= s1[6] + s1[7];
+        end
+    end
+
+    //==========================================================
+    // Stage 3 Registers (4 -> 2)
+    //==========================================================
+
+    reg signed [34:0] s3 [0:1];
+
+    always @(posedge clk or posedge rst)
+    begin
+        if(rst)
+        begin
+            s3[0] <= 0;
+            s3[1] <= 0;
+        end
+        else
+        begin
+            s3[0] <= s2[0] + s2[1];
+            s3[1] <= s2[2] + s2[3];
+        end
+    end
+
+    //==========================================================
+    // Stage 4 Register (2 -> 1)
+    //==========================================================
+
+    always @(posedge clk or posedge rst)
+    begin
+        if(rst)
+            y <= 0;
+        else
+            y <= (s3[0] + s3[1]) >>> 15;
+    end
+
+endmodule
