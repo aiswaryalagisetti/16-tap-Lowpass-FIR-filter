@@ -72,7 +72,6 @@ The architecture is modular and consists of a shift register, multiplier array, 
 │
 ├── matlab/
 │   ├── fir_design.m
-│   ├── coefficients_h.txt
 │   └── coeff.mem
 │
 └── README.md
